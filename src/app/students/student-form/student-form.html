@@ -1,1 +1,87 @@
-<p>student-form works!</p>
+<div class="card shadow-sm">
+  <div class="card-header bg-white py-3">
+    <h5 class="mb-0">{{ isEditMode ? 'Edit Student' : 'Register New Student' }}</h5>
+  </div>
+  <div class="card-body">
+    <form [formGroup]="studentForm" (ngSubmit)="onSubmit()">
+      
+      <div class="row">
+        <div class="col-md-8">
+          
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label class="form-label">Full Name</label>
+              <input type="text" class="form-control" formControlName="name">
+              <div *ngIf="studentForm.get('name')?.touched && studentForm.get('name')?.invalid" class="text-danger small mt-1">Name is required.</div>
+            </div>
+            
+            <div class="col-md-6">
+              <label class="form-label">Email Address</label>
+              <input type="email" class="form-control" formControlName="email">
+              <div *ngIf="studentForm.get('email')?.touched && studentForm.get('email')?.invalid" class="text-danger small mt-1">Valid email is required.</div>
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-12">
+              <label class="form-label">Phone Number</label>
+              <input type="text" class="form-control" formControlName="phone">
+              <div *ngIf="studentForm.get('phone')?.touched && studentForm.get('phone')?.invalid" class="text-danger small mt-1">Valid phone number is required.</div>
+            </div>
+          </div>
+
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <label class="form-label">Class</label>
+              <select class="form-select" formControlName="class">
+                <option value="">Select Class</option>
+                <option *ngFor="let cls of classes" [value]="cls">{{ cls }}</option>
+              </select>
+              <div *ngIf="studentForm.get('class')?.touched && studentForm.get('class')?.invalid" class="text-danger small mt-1">Class is required.</div>
+            </div>
+            
+            <div class="col-md-6">
+              <label class="form-label">Subject</label>
+              <select class="form-select" formControlName="subject">
+                <option value="">Select Subject</option>
+                <option *ngFor="let sub of subjects" [value]="sub">{{ sub }}</option>
+              </select>
+              <div *ngIf="studentForm.get('subject')?.touched && studentForm.get('subject')?.invalid" class="text-danger small mt-1">Subject is required.</div>
+            </div>
+          </div>
+
+        </div>
+        
+        <div class="col-md-4 d-flex flex-column align-items-center border-start">
+          <label class="form-label mb-3">Profile Photo</label>
+          
+          <div class="mb-3 position-relative" style="width: 150px; height: 150px;">
+            <img *ngIf="photoPreview" [src]="photoPreview" class="rounded-circle w-100 h-100 shadow-sm border" style="object-fit: cover" alt="Preview">
+            <div *ngIf="!photoPreview" class="w-100 h-100 rounded-circle bg-light d-flex justify-content-center align-items-center text-secondary border">
+              <span>No Photo</span>
+            </div>
+          </div>
+          
+          <div class="w-100 text-center">
+            <input type="file" id="profilePhoto" class="d-none" (change)="onFileChange($event)" accept="image/*">
+            <button type="button" class="btn btn-outline-primary btn-sm mb-2 w-100" onclick="document.getElementById('profilePhoto').click()">
+              {{ photoPreview ? 'Change Photo' : 'Upload Photo' }}
+            </button>
+            <button *ngIf="photoPreview" type="button" class="btn btn-outline-danger btn-sm w-100" (click)="removePhoto()">
+              Remove Photo
+            </button>
+            <small class="text-muted d-block mt-2">Allowed formats: JPEG, PNG.</small>
+          </div>
+        </div>
+      </div>
+
+      <hr class="my-4">
+      
+      <div class="d-flex justify-content-end gap-2">
+        <a routerLink="/admin/students" class="btn btn-light">Cancel</a>
+        <button type="submit" class="btn btn-primary px-4">{{ isEditMode ? 'Update Student' : 'Save Student' }}</button>
+      </div>
+      
+    </form>
+  </div>
+</div>

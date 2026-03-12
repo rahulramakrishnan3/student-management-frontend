@@ -8,5 +8,5 @@ This application is built with Angular and Bootstrap to manage student records.
 - [x] Installed Bootstrap
 - [x] Set up Authentication Pages (Login, Change Password)
 - [x] Set up Admin Layout (Navbar with Logout)
-- [/] Set up Student Management Pages (List, Form)
-- [ ] Form validations and File Upload logic
+- [x] Set up Student Management Pages (List, Form)
+- [x] Form validations and File Upload logic

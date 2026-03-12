@@ -1,1 +1,45 @@
-<p>student-list works!</p>
+<div class="card shadow-sm">
+  <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+    <h5 class="mb-0">Student Management</h5>
+    <a routerLink="/admin/students/new" class="btn btn-primary btn-sm">Add New Student</a>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Photo</th>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Class</th>
+            <th>Subject</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let student of students">
+            <td>
+              <img *ngIf="student.photoUrl" [src]="student.photoUrl" class="rounded-circle" width="40" height="40" alt="Profile">
+              <div *ngIf="!student.photoUrl" class="bg-secondary rounded-circle d-flex justify-content-center align-items-center text-white" style="width: 40px; height: 40px;">
+                {{ student.name.charAt(0) }}
+              </div>
+            </td>
+            <td class="align-middle">{{ student.name }}</td>
+            <td class="align-middle">{{ student.email }}</td>
+            <td class="align-middle">{{ student.phone }}</td>
+            <td class="align-middle">{{ student.class }}</td>
+            <td class="align-middle">{{ student.subject }}</td>
+            <td class="align-middle text-end">
+              <a [routerLink]="['/admin/students', student.id, 'edit']" class="btn btn-sm btn-outline-info me-2">Edit</a>
+              <button (click)="deleteStudent(student.id)" class="btn btn-sm btn-outline-danger">Delete</button>
+            </td>
+          </tr>
+          <tr *ngIf="students.length === 0">
+            <td colspan="7" class="text-center py-4 text-muted">No students found. Add one to get started.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
