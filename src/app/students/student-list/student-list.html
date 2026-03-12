@@ -18,12 +18,16 @@
           </tr>
         </thead>
         <tbody>
-          <tr *ngFor="let student of students">
+          @for (student of students; track student.id) {
+          <tr>
             <td>
-              <img *ngIf="student.photoUrl" [src]="student.photoUrl" class="rounded-circle" width="40" height="40" alt="Profile">
-              <div *ngIf="!student.photoUrl" class="bg-secondary rounded-circle d-flex justify-content-center align-items-center text-white" style="width: 40px; height: 40px;">
+              @if (student.photoUrl) {
+              <img [src]="student.photoUrl" class="rounded-circle" width="40" height="40" alt="Profile">
+              } @else {
+              <div class="bg-secondary rounded-circle d-flex justify-content-center align-items-center text-white" style="width: 40px; height: 40px;">
                 {{ student.name.charAt(0) }}
               </div>
+              }
             </td>
             <td class="align-middle">{{ student.name }}</td>
             <td class="align-middle">{{ student.email }}</td>
@@ -35,9 +39,11 @@
               <button (click)="deleteStudent(student.id)" class="btn btn-sm btn-outline-danger">Delete</button>
             </td>
           </tr>
-          <tr *ngIf="students.length === 0">
+          } @empty {
+          <tr>
             <td colspan="7" class="text-center py-4 text-muted">No students found. Add one to get started.</td>
           </tr>
+          }
         </tbody>
       </table>
     </div>

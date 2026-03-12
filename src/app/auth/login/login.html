@@ -4,21 +4,27 @@
       <h4 class="mb-0">Admin Login</h4>
     </div>
     <div class="card-body p-4">
-      <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+      @if (errorMessage) {
+      <div class="alert alert-danger">{{ errorMessage }}</div>
+      }
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
         <div class="mb-3">
           <label for="email" class="form-label">Email address</label>
           <input type="email" class="form-control" id="email" formControlName="email" placeholder="admin@admin.com">
-          <div *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.invalid" class="text-danger small mt-1">
+          @if (loginForm.get('email')?.touched && loginForm.get('email')?.invalid) {
+          <div class="text-danger small mt-1">
             Valid email is required.
           </div>
+          }
         </div>
         <div class="mb-4">
           <label for="password" class="form-label">Password</label>
           <input type="password" class="form-control" id="password" formControlName="password" placeholder="admin">
-          <div *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.invalid" class="text-danger small mt-1">
+          @if (loginForm.get('password')?.touched && loginForm.get('password')?.invalid) {
+          <div class="text-danger small mt-1">
             Password is required.
           </div>
+          }
         </div>
         <button type="submit" class="btn btn-primary w-100" [disabled]="loginForm.invalid">Login</button>
       </form>
