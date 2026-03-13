@@ -1,29 +1,32 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { StudentService } from '../student.service';
-import { Student, SUBJECTS, CLASSES } from '../student.model';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { StudentService } from '../../services/student';
+import { MasterService } from '../../services/master';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-student-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink],
   templateUrl: './student-form.html',
   styleUrl: './student-form.css'
 })
 export class StudentForm implements OnInit {
   studentForm: FormGroup;
   isEditMode = false;
-  studentId?: number;
-  subjects = SUBJECTS;
-  classes = CLASSES;
+  studentId?: string;
+  subjects: any[] = [];
+  classes: any[] = [];
   photoPreview: string | ArrayBuffer | null = null;
   selectedFile: File | null = null;
+  apiUrl = environment.apiUrl.replace('/api', '');
 
   constructor(
     private fb: FormBuilder,
     private studentService: StudentService,
+    private masterService: MasterService,
     private route: ActivatedRoute,
     private router: Router
   ) {
@@ -31,34 +34,44 @@ export class StudentForm implements OnInit {
       name: ['', Validators.required],
       email: ['', [Validators.required, Validators.email]],
       phone: ['', [Validators.required, Validators.pattern('^[0-9]+$')]],
-      subject: ['', Validators.required],
-      class: ['', Validators.required],
-      profilePhoto: [null]
+      subject_id: ['', Validators.required],
+      class_id: ['', Validators.required]
     });
   }
 
   ngOnInit() {
+    this.loadMasterData();
+
     this.route.params.subscribe(params => {
       if (params['id']) {
         this.isEditMode = true;
-        this.studentId = +params['id'];
-        this.loadStudent(this.studentId);
+        this.studentId = params['id'];
+        this.loadStudent(this.studentId!);
       }
     });
   }
 
-  loadStudent(id: number) {
-    this.studentService.getStudent(id).subscribe(student => {
+  loadMasterData() {
+    this.masterService.getSubjects().subscribe((data: any) => {
+      this.subjects = data;
+    });
+    this.masterService.getClasses().subscribe((data: any) => {
+      this.classes = data;
+    });
+  }
+
+  loadStudent(id: string) {
+    this.studentService.getStudent(id).subscribe((student: any) => {
       if (student) {
         this.studentForm.patchValue({
           name: student.name,
           email: student.email,
           phone: student.phone,
-          subject: student.subject,
-          class: student.class
+          subject_id: student.subject_id?._id,
+          class_id: student.class_id?._id
         });
-        if (student.photoUrl) {
-          this.photoPreview = student.photoUrl;
+        if (student.profile_photo) {
+          this.photoPreview = `${this.apiUrl}/${student.profile_photo}`;
         }
       }
     });
@@ -80,22 +93,32 @@ export class StudentForm implements OnInit {
   removePhoto() {
     this.selectedFile = null;
     this.photoPreview = null;
-    this.studentForm.get('profilePhoto')?.setValue(null);
   }
 
   onSubmit() {
     if (this.studentForm.valid) {
-      const studentData: Student = {
-        ...this.studentForm.value,
-        photoUrl: this.photoPreview as string
-      };
+      const formData = new FormData();
+      formData.append('name', this.studentForm.get('name')?.value);
+      formData.append('email', this.studentForm.get('email')?.value);
+      formData.append('phone', this.studentForm.get('phone')?.value);
+      formData.append('subject_id', this.studentForm.get('subject_id')?.value);
+      formData.append('class_id', this.studentForm.get('class_id')?.value);
+      
+      if (this.selectedFile) {
+        formData.append('profile_photo', this.selectedFile);
+      }
 
       if (this.isEditMode && this.studentId) {
-        this.studentService.updateStudent(this.studentId, studentData);
+        this.studentService.updateStudent(this.studentId, formData).subscribe({
+          next: () => this.router.navigate(['/admin/students']),
+          error: (err) => console.error(err)
+        });
       } else {
-        this.studentService.addStudent(studentData);
+        this.studentService.createStudent(formData).subscribe({
+          next: () => this.router.navigate(['/admin/students']),
+          error: (err) => alert(err.error?.msg || 'Error creating student')
+        });
       }
-      this.router.navigate(['/admin/students']);
     } else {
       Object.keys(this.studentForm.controls).forEach(key => {
         this.studentForm.get(key)?.markAsTouched();

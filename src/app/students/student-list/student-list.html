@@ -18,25 +18,25 @@
           </tr>
         </thead>
         <tbody>
-          @for (student of students; track student.id) {
+          @for (student of students; track student._id) {
           <tr>
             <td>
-              @if (student.photoUrl) {
-              <img [src]="student.photoUrl" class="rounded-circle" width="40" height="40" alt="Profile">
+              @if (student.profile_photo) {
+              <img [src]="getProfileImageUrl(student.profile_photo)" class="rounded-circle" width="40" height="40" alt="Profile" style="object-fit: cover;">
               } @else {
               <div class="bg-secondary rounded-circle d-flex justify-content-center align-items-center text-white" style="width: 40px; height: 40px;">
-                {{ student.name.charAt(0) }}
+                {{ student.name.charAt(0).toUpperCase() }}
               </div>
               }
             </td>
             <td class="align-middle">{{ student.name }}</td>
             <td class="align-middle">{{ student.email }}</td>
             <td class="align-middle">{{ student.phone }}</td>
-            <td class="align-middle">{{ student.class }}</td>
-            <td class="align-middle">{{ student.subject }}</td>
+            <td class="align-middle">{{ student.class_id?.class_name }}</td>
+            <td class="align-middle">{{ student.subject_id?.subject_name }}</td>
             <td class="align-middle text-end">
-              <a [routerLink]="['/admin/students', student.id, 'edit']" class="btn btn-sm btn-outline-info me-2">Edit</a>
-              <button (click)="deleteStudent(student.id)" class="btn btn-sm btn-outline-danger">Delete</button>
+              <a [routerLink]="['/admin/students', student._id, 'edit']" class="btn btn-sm btn-outline-info me-2">Edit</a>
+              <button (click)="deleteStudent(student._id)" class="btn btn-sm btn-outline-danger">Delete</button>
             </td>
           </tr>
           } @empty {

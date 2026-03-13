@@ -1,8 +1,8 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
-import { Student } from '../student.model';
-import { StudentService } from '../student.service';
+import { StudentService } from '../../services/student';
+import { environment } from '../../../environments/environment';
 
 @Component({
   selector: 'app-student-list',
@@ -12,7 +12,8 @@ import { StudentService } from '../student.service';
   styleUrl: './student-list.css'
 })
 export class StudentList implements OnInit {
-  students: Student[] = [];
+  students: any[] = [];
+  apiUrl = environment.apiUrl.replace('/api', '');
 
   constructor(private studentService: StudentService) {}
 
@@ -21,15 +22,21 @@ export class StudentList implements OnInit {
   }
 
   loadStudents() {
-    this.studentService.getStudents().subscribe(data => {
+    this.studentService.getStudents().subscribe((data: any) => {
       this.students = data;
+      console.log(this.students);
     });
   }
 
-  deleteStudent(id?: number) {
+  deleteStudent(id?: string) {
     if (id && confirm('Are you sure you want to delete this student?')) {
-      this.studentService.deleteStudent(id);
-      this.loadStudents();
+      this.studentService.deleteStudent(id).subscribe(() => {
+        this.loadStudents();
+      });
     }
+  }
+
+  getProfileImageUrl(photoPath: string): string {
+    return `${this.apiUrl}/${photoPath}`;
   }
 }

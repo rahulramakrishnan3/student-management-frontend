@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AuthService } from '../../services/auth';
 
 @Component({
   selector: 'app-change-password',
@@ -12,8 +13,9 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 export class ChangePassword {
   passwordForm: FormGroup;
   successMessage = '';
+  errorMessage = '';
 
-  constructor(private fb: FormBuilder) {
+  constructor(private fb: FormBuilder, private authService: AuthService) {
     this.passwordForm = this.fb.group({
       currentPassword: ['', Validators.required],
       newPassword: ['', [Validators.required, Validators.minLength(6)]],
@@ -29,13 +31,23 @@ export class ChangePassword {
 
   onSubmit() {
     this.successMessage = '';
+    this.errorMessage = '';
+
     if (this.passwordForm.valid) {
-      if (this.passwordForm.value.currentPassword !== 'admin') {
-         this.passwordForm.get('currentPassword')?.setErrors({ invalid: true });
-         return;
-      }
-      this.successMessage = 'Password updated successfully!';
-      this.passwordForm.reset();
+      const data = {
+        oldPassword: this.passwordForm.get('currentPassword')?.value,
+        newPassword: this.passwordForm.get('newPassword')?.value
+      };
+
+      this.authService.changePassword(data).subscribe({
+        next: (res) => {
+          this.successMessage = res.msg || 'Password updated successfully!';
+          this.passwordForm.reset();
+        },
+        error: (err) => {
+          this.errorMessage = err.error?.msg || 'Failed to update password';
+        }
+      });
     }
   }
 }

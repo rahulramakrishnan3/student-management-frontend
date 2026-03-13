@@ -39,26 +39,26 @@
           <div class="row mb-4">
             <div class="col-md-6">
               <label class="form-label">Class</label>
-              <select class="form-select" formControlName="class">
+              <select class="form-select" formControlName="class_id">
                 <option value="">Select Class</option>
-                @for (cls of classes; track cls) {
-                <option [value]="cls">{{ cls }}</option>
+                @for (cls of classes; track cls._id) {
+                <option [value]="cls._id">{{ cls.class_name }}</option>
                 }
               </select>
-              @if (studentForm.get('class')?.touched && studentForm.get('class')?.invalid) {
+              @if (studentForm.get('class_id')?.touched && studentForm.get('class_id')?.invalid) {
               <div class="text-danger small mt-1">Class is required.</div>
               }
             </div>
             
             <div class="col-md-6">
               <label class="form-label">Subject</label>
-              <select class="form-select" formControlName="subject">
+              <select class="form-select" formControlName="subject_id">
                 <option value="">Select Subject</option>
-                @for (sub of subjects; track sub) {
-                <option [value]="sub">{{ sub }}</option>
+                @for (sub of subjects; track sub._id) {
+                <option [value]="sub._id">{{ sub.subject_name }}</option>
                 }
               </select>
-              @if (studentForm.get('subject')?.touched && studentForm.get('subject')?.invalid) {
+              @if (studentForm.get('subject_id')?.touched && studentForm.get('subject_id')?.invalid) {
               <div class="text-danger small mt-1">Subject is required.</div>
               }
             </div>

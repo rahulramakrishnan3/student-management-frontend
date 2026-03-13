@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { AuthService } from '../../services/auth';
 
 @Component({
   selector: 'app-login',
@@ -14,9 +15,9 @@ export class Login {
   loginForm: FormGroup;
   errorMessage = '';
 
-  constructor(private fb: FormBuilder, private router: Router) {
+  constructor(private fb: FormBuilder, private router: Router, private authService: AuthService) {
     this.loginForm = this.fb.group({
-      email: ['', [Validators.required, Validators.email]],
+      email: ['', Validators.required],
       password: ['', Validators.required]
     });
   }
@@ -24,12 +25,15 @@ export class Login {
   onSubmit() {
     if (this.loginForm.valid) {
       const { email, password } = this.loginForm.value;
-      if (email === 'admin@admin.com' && password === 'admin') {
-        localStorage.setItem('isAuthenticated', 'true');
-        this.router.navigate(['/admin/students']);
-      } else {
-        this.errorMessage = 'Invalid email or password. Use admin@admin.com / admin';
-      }
+      
+      this.authService.login({ username: email, password }).subscribe({
+        next: (res) => {
+          this.router.navigate(['/admin/students']);
+        },
+        error: (err) => {
+          this.errorMessage = err.error.msg || 'Invalid username or password';
+        }
+      });
     }
   }
 }
